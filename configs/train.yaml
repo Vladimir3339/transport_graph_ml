@@ -1,0 +1,39 @@
+# Обучение. Сервис этот файл не читает.
+preprocess: v3_neighbors
+match_meters: 40
+split_step_deg: 0.25
+targets:
+  - lanes
+  - p1
+  - p2
+winner_rule: better_than_class_median_on_all_targets_then_min_sum_mae
+# В сервис записывается exp5_snap: бустинг и ближайший учебный код.
+experiments:
+  exp1_median:
+    model: median_by_highway
+  exp2_linear:
+    model: ridge
+    alpha: 1.0
+  exp3_boosting:
+    model: hist_gradient_boosting
+    max_depth: 6
+    max_iter: 120
+    learning_rate: 0.08
+    random_state: 42
+  exp4_residual:
+    model: median_plus_hist_gradient_boosting
+    max_depth: 6
+    max_iter: 120
+    learning_rate: 0.08
+    random_state: 42
+  exp5_snap:
+    model: hist_gradient_boosting_snapped_to_train_codes
+    max_depth: 6
+    max_iter: 120
+    learning_rate: 0.08
+    random_state: 42
+  exp6_attention:
+    model: one_layer_attention
+    heads: 8
+    epochs: 30
+    neighbors: 8

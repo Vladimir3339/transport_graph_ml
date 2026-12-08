@@ -1,0 +1,43 @@
+{
+  "split": "Клетка 0.25 градуса. Остаток хеша координат по модулю 10: 0 — тест, 1 — проверка, иначе обучение.",
+  "winner_rule": "На проверочных клетках ошибка должна быть меньше медианы по классу сразу по полосам, P1 и P2. Среди таких моделей берётся меньшая сумма MAE. Тест в выбор не входит.",
+  "preprocess": "v3_neighbors",
+  "data_versions": ["v1_tags", "v2_context", "v3_neighbors"],
+  "experiments": [
+    {
+      "name": "exp1_median",
+      "model": "median_by_highway",
+      "params": {}
+    },
+    {
+      "name": "exp2_linear",
+      "model": "ridge",
+      "params": {"alpha": 1.0}
+    },
+    {
+      "name": "exp3_boosting",
+      "model": "hist_gradient_boosting",
+      "params": {
+        "max_depth": 6,
+        "max_iter": 120,
+        "learning_rate": 0.08,
+        "random_state": 42
+      }
+    },
+    {
+      "name": "exp4_residual",
+      "model": "median_plus_hist_gradient_boosting",
+      "params": {"max_depth": 6, "max_iter": 120, "learning_rate": 0.08, "random_state": 42}
+    },
+    {
+      "name": "exp5_snap",
+      "model": "hist_gradient_boosting_snapped_to_train_codes",
+      "params": {"max_depth": 6, "max_iter": 120, "learning_rate": 0.08, "random_state": 42}
+    },
+    {
+      "name": "exp6_attention",
+      "model": "one_layer_attention_over_up_to_8_neighbors",
+      "params": {"heads": 8, "epochs": 30, "neighbors": 8}
+    }
+  ]
+}
