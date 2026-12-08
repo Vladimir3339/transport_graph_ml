@@ -1,0 +1,47 @@
+{
+  "model": "stack_snap",
+  "beats_median_on_val": true,
+  "beats_snap_on_val": false,
+  "val_mae": {
+    "median": {
+      "lanes": 0.365,
+      "p1": 624.8466,
+      "p2": 20.046
+    },
+    "snap": {
+      "lanes": 0.092,
+      "p1": 269.0184,
+      "p2": 9.6472
+    },
+    "stack": {
+      "lanes": 0.1012,
+      "p1": 277.3006,
+      "p2": 9.7086
+    }
+  },
+  "test_mae": {
+    "median": {
+      "lanes": 0.5244,
+      "p1": 261.9422,
+      "p2": 9.2821
+    },
+    "snap": {
+      "lanes": 0.3521,
+      "p1": 206.6821,
+      "p2": 7.4069
+    },
+    "stack": {
+      "lanes": 0.338,
+      "p1": 207.422,
+      "p2": 7.5711
+    }
+  },
+  "counts": {
+    "train": 31569,
+    "val": 652,
+    "test": 4325
+  },
+  "weights": "models/street_stacked.joblib",
+  "service_model_unchanged": "models/street_params.joblib",
+  "note": "Три числа трансформера на учебных строках взяты с других складок."
+}
