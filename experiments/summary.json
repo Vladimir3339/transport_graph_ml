@@ -1,0 +1,107 @@
+{
+  "code": {
+    "sha": "0af0881479b4905ff0dff458e9f20d84d2c7b55b",
+    "dirty": true
+  },
+  "preprocess": "v3_neighbors",
+  "data_versions": {
+    "v1_tags": {
+      "md5": "04b8d1bed9b0774cc83cbfa08528496f",
+      "rows": 36546
+    },
+    "v2_context": {
+      "md5": "c38b8351c319279f9885eda2c60be394",
+      "rows": 36546
+    },
+    "v3_neighbors": {
+      "md5": "305ea5a784fcd5ce057e9e2cfa1e1ea4",
+      "rows": 36546
+    }
+  },
+  "counts": {
+    "train": 31569,
+    "val": 652,
+    "test": 4325
+  },
+  "winner": "exp5_snap",
+  "run_id": "8e0ab004d31d4c78a83ad4eb554c96a0",
+  "run_ids": {
+    "exp1_median": "6ddda60925be4432a1d1de3d7bdc7e30",
+    "exp2_linear": "172502681c0043b1a1e3a093bd3af3d2",
+    "exp3_boosting": "819f477b8de94eb08dad8959ba771bc2",
+    "exp4_residual": "a8f55f4436194bc69de3e86101275e12",
+    "exp5_snap": "8e0ab004d31d4c78a83ad4eb554c96a0",
+    "exp6_attention": "a1cd43b56bf84623a803955efa587ecc"
+  },
+  "val_mae": {
+    "exp1_median": {
+      "lanes": 0.365,
+      "p1": 624.8466,
+      "p2": 20.046
+    },
+    "exp2_linear": {
+      "lanes": 0.3188,
+      "p1": 409.9845,
+      "p2": 14.15
+    },
+    "exp3_boosting": {
+      "lanes": 0.1388,
+      "p1": 281.9066,
+      "p2": 10.1836
+    },
+    "exp4_residual": {
+      "lanes": 0.1502,
+      "p1": 283.7631,
+      "p2": 10.0789
+    },
+    "exp5_snap": {
+      "lanes": 0.092,
+      "p1": 269.0184,
+      "p2": 9.6472
+    },
+    "exp6_attention": {
+      "lanes": 0.2326,
+      "p1": 568.1252,
+      "p2": 18.0423
+    }
+  },
+  "test_mae": {
+    "exp1_median": {
+      "lanes": 0.5244,
+      "p1": 261.9422,
+      "p2": 9.2821
+    },
+    "exp2_linear": {
+      "lanes": 0.4886,
+      "p1": 275.774,
+      "p2": 9.4881
+    },
+    "exp3_boosting": {
+      "lanes": 0.415,
+      "p1": 210.5988,
+      "p2": 7.6621
+    },
+    "exp4_residual": {
+      "lanes": 0.4182,
+      "p1": 212.3013,
+      "p2": 7.737
+    },
+    "exp5_snap": {
+      "lanes": 0.3521,
+      "p1": 206.6821,
+      "p2": 7.4069
+    },
+    "exp6_attention": {
+      "lanes": 0.4528,
+      "p1": 279.3207,
+      "p2": 10.2027
+    }
+  },
+  "val_mae_without_lanes_tag": {
+    "lanes": 0.0859,
+    "p1": 273.0061,
+    "p2": 9.7393
+  },
+  "rule": "На проверочных клетках модель должна быть лучше медианы по полосам, P1 и P2. Среди таких берётся меньшая сумма ошибок. Тестовые клетки в выбор не входят.",
+  "model_path": "models/street_params.joblib"
+}
