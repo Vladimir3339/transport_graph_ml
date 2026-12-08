@@ -1,0 +1,24 @@
+.venv/
+venv/
+.env
+.env.local
+
+# Выгрузки и собранные таблицы большие. В git остаются только суммы и код.
+data/
+
+# В сервис входит только бустинг. Веса побочных опытов локальные.
+models/street_transformer.pt
+models/street_stacked.joblib
+mlruns/
+artifacts/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.DS_Store
+*.egg-info/
+dist/
+build/
