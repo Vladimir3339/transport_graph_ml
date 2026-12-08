@@ -1,0 +1,51 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*.*.*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Зависимости
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.lock
+          python -m pip install --no-deps .
+      - name: Проверка стиля
+        run: ruff check tgml tests scripts
+      - name: Тесты и покрытие
+        run: pytest --cov --cov-report=term-missing --cov-report=xml --cov-fail-under=70
+      - name: Отчёт тестов
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage.xml
+
+  image:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Сборка
+        run: docker build -t transport-graph-ml:${{ github.sha }} .
+      - name: Smoke
+        run: |
+          docker run -d --name tgml -p 8000:8000 transport-graph-ml:${{ github.sha }}
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            curl -fsS http://127.0.0.1:8000/health && break
+            sleep 2
+          done
+          sh scripts/smoke_test.sh http://127.0.0.1:8000
+          docker rm -f tgml

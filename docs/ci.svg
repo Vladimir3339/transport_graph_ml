@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="140" viewBox="0 0 860 140">
+  <rect width="860" height="140" fill="#ffffff"/>
+  <g font-family="Georgia, serif" font-size="14" fill="#1f2933">
+    <rect x="20" y="40" width="140" height="52" fill="#f4f1ea" stroke="#1f2933"/>
+    <text x="90" y="71" text-anchor="middle">push или запрос</text>
+    <rect x="200" y="40" width="140" height="52" fill="#ffffff" stroke="#1f2933"/>
+    <text x="270" y="71" text-anchor="middle">ruff и pytest</text>
+    <rect x="380" y="40" width="160" height="52" fill="#ffffff" stroke="#1f2933"/>
+    <text x="460" y="71" text-anchor="middle">сборка image</text>
+    <rect x="580" y="40" width="250" height="52" fill="#ffffff" stroke="#9b1c1c"/>
+    <text x="705" y="71" text-anchor="middle">smoke /health и /predict</text>
+  </g>
+  <g stroke="#1f2933" fill="none" stroke-width="1.4">
+    <path d="M160 66 H200"/>
+    <path d="M340 66 H380"/>
+    <path d="M540 66 H580"/>
+  </g>
+</svg>

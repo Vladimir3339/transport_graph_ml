@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Параметры улиц</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css">
+  <style>
+    html, body { margin: 0; height: 100%; font-family: Georgia, serif; }
+    #map { position: absolute; inset: 0; }
+    #panel {
+      position: absolute; z-index: 500; top: 12px; right: 12px; width: 280px;
+      background: #fff; padding: 14px 16px; box-shadow: 0 1px 6px rgba(0,0,0,.2);
+    }
+    h1 { font-size: 20px; margin: 0 0 8px; }
+    p { margin: 6px 0; font-size: 14px; line-height: 1.35; }
+    a { color: #1a3f8b; }
+    .err { color: #9b1c1c; }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+  <aside id="panel">
+    <h1>Параметры улиц</h1>
+    <p>Нарисуйте полигон. Сервис вернёт полосы, пропускную способность на полосу и свободную скорость.</p>
+    <p id="status">Модель ещё не запрошена.</p>
+    <p id="links"></p>
+  </aside>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
+  <script>
+    // Иначе сенсорный браузер не ставит вершину по щелчку мыши.
+    L.Browser.touch = false;
+    const map = L.map("map").setView([55.75, 37.62], 11);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: "&copy; участники OpenStreetMap"
+    }).addTo(map);
+    const drawn = new L.FeatureGroup().addTo(map);
+    const result = new L.FeatureGroup().addTo(map);
+    map.addControl(new L.Control.Draw({
+      draw: { polygon: { allowIntersection: false, showArea: false }, polyline: false, rectangle: false, circle: false, marker: false, circlemarker: false },
+      edit: { featureGroup: drawn, edit: false }
+    }));
+    const status = document.getElementById("status");
+    const links = document.getElementById("links");
+
+    function color(lanes) {
+      return {1:"#6b7280", 2:"#1d4e89", 3:"#2f6b3a", 4:"#b86e00", 5:"#c2410c", 6:"#9f1239"}[lanes] || "#5b21b6";
+    }
+
+    map.on(L.Draw.Event.CREATED, async (event) => {
+      drawn.clearLayers();
+      result.clearLayers();
+      drawn.addLayer(event.layer);
+      status.className = "";
+      status.textContent = "Считаю…";
+      links.textContent = "";
+      try {
+        const response = await fetch("/predict", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({polygon: event.layer.toGeoJSON().geometry})
+        });
+        const body = await response.json();
+        if (!response.ok) {
+          status.className = "err";
+          status.textContent = body.detail || "Сервис не принял полигон.";
+          return;
+        }
+        L.geoJSON(body.geojson, {
+          style: (feature) => ({color: color(feature.properties.lanes), weight: 3 + feature.properties.lanes}),
+          onEachFeature: (feature, layer) => {
+            const p = feature.properties;
+            layer.bindPopup(`Полосы: ${p.lanes}<br>P1, авт/ч на полосу: ${p.p1}<br>P2, км/ч: ${p.p2}<br>${p.highway}`);
+          }
+        }).addTo(result);
+        map.fitBounds(result.getBounds(), {padding: [20, 20]});
+        status.textContent = `Дорог: ${body.count}. На карте: ${body.map_count}. Модель ${body.model_version}. Признаки ${body.preprocess_version}.`;
+        links.innerHTML = `<a href="${body.files.geojson}">GeoJSON</a><br><a href="${body.files.mif}">MIF</a><br><a href="${body.files.mid}">MID</a>`;
+      } catch (error) {
+        status.className = "err";
+        status.textContent = "Нет ответа сервиса.";
+      }
+    });
+
+    fetch("/health").then((r) => r.json()).then((body) => {
+      if (body.status !== "ok") {
+        status.className = "err";
+        status.textContent = body.detail || "Сервис не готов.";
+      } else {
+        status.textContent = `Готово. Модель ${body.model_version}.`;
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="280" viewBox="0 0 980 280">
+  <rect width="980" height="280" fill="#ffffff"/>
+  <g font-family="Georgia, serif" font-size="14" fill="#1f2933">
+    <rect x="20" y="30" width="150" height="64" fill="#f4f1ea" stroke="#1f2933"/>
+    <text x="95" y="56" text-anchor="middle">OSM, центральный</text>
+    <text x="95" y="76" text-anchor="middle">округ, все слои</text>
+    <rect x="20" y="150" width="150" height="64" fill="#f4f1ea" stroke="#1f2933"/>
+    <text x="95" y="176" text-anchor="middle">Транснет</text>
+    <text x="95" y="196" text-anchor="middle">полосы, P1, P2</text>
+    <rect x="230" y="90" width="150" height="64" fill="#ffffff" stroke="#1f2933"/>
+    <text x="305" y="116" text-anchor="middle">сшивка 40 м</text>
+    <text x="305" y="136" text-anchor="middle">v1 и v2</text>
+    <rect x="440" y="90" width="160" height="64" fill="#ffffff" stroke="#1f2933"/>
+    <text x="520" y="116" text-anchor="middle">медиана, линейная,</text>
+    <text x="520" y="136" text-anchor="middle">бустинг, MLflow</text>
+    <rect x="660" y="90" width="140" height="64" fill="#f4f1ea" stroke="#1f2933"/>
+    <text x="730" y="126" text-anchor="middle">модель joblib</text>
+    <rect x="660" y="190" width="140" height="64" fill="#ffffff" stroke="#1f2933"/>
+    <text x="730" y="216" text-anchor="middle">FastAPI</text>
+    <text x="730" y="236" text-anchor="middle">/predict</text>
+    <rect x="840" y="190" width="120" height="64" fill="#ffffff" stroke="#9b1c1c"/>
+    <text x="900" y="216" text-anchor="middle">карта, GeoJSON,</text>
+    <text x="900" y="236" text-anchor="middle">MIF/MID</text>
+  </g>
+  <g stroke="#1f2933" fill="none" stroke-width="1.4">
+    <path d="M170 62 H200 V122 H230"/>
+    <path d="M170 182 H200 V122 H230"/>
+    <path d="M380 122 H440"/>
+    <path d="M600 122 H660"/>
+    <path d="M730 154 V190"/>
+    <path d="M800 222 H840"/>
+  </g>
+</svg>
