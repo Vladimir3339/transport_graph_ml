@@ -1,4 +1,5 @@
 .git
+*.mp4
 .venv
 venv
 .env

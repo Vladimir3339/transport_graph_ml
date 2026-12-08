@@ -77,7 +77,7 @@ sh scripts/smoke_test.sh http://127.0.0.1:8000
 
 В ответе есть `model_version` — идентификатор опыта MLflow — и `preprocess_version`. Преобразование признаков то же, что при обучении: пустые теги полос и скорости становятся -1.
 
-Сценарий ролика на 1–3 минуты: `README_DEPLOY.md`.
+Сценарий ролика: `README_DEPLOY.md`. Сам ролик: `docs/demo.mp4`.
 
 ## Docker
 
