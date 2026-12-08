@@ -1,0 +1,5 @@
+# Инференс. Обучение этот файл не читает.
+# Версия признаков берётся из файла модели, здесь только отдача карты.
+map_limit: 8000
+model_path: models/street_params.joblib
+roads_path: data/processed/roads.geojsonl

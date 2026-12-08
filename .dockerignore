@@ -1,0 +1,13 @@
+.git
+.venv
+venv
+.env
+data
+mlruns
+artifacts/predictions
+tests
+**/__pycache__
+*.pyc
+.pytest_cache
+.coverage
+htmlcov
