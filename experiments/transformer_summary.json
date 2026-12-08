@@ -1,0 +1,66 @@
+{
+  "model": "street_transformer",
+  "branch": "exp/transformer",
+  "service_model_unchanged": "models/street_params.joblib",
+  "weights": "models/street_transformer.pt",
+  "rows": 36546,
+  "counts": {
+    "train": 31569,
+    "val": 652,
+    "test": 4325
+  },
+  "beats_median_on_val": true,
+  "val_mae": {
+    "transformer": {
+      "lanes": 0.1578,
+      "p1": 318.2381,
+      "p2": 11.5138
+    },
+    "median": {
+      "lanes": 0.365,
+      "p1": 624.8466,
+      "p2": 20.046
+    }
+  },
+  "test_mae": {
+    "transformer": {
+      "lanes": 0.3951,
+      "p1": 211.0719,
+      "p2": 7.8008
+    },
+    "median": {
+      "lanes": 0.5244,
+      "p1": 261.9422,
+      "p2": 9.2821
+    }
+  },
+  "snap": {
+    "val": {
+      "lanes": 0.092,
+      "p1": 269.0184,
+      "p2": 9.6472
+    },
+    "test": {
+      "lanes": 0.3521,
+      "p1": 206.6821,
+      "p2": 7.4069
+    }
+  },
+  "sequence": "1 дорога + 8 соседей + 16 объектов в коридоре 100 м",
+  "offset": "вдоль оси дороги и поперечный офсет влево",
+  "layers": 4,
+  "heads": 4,
+  "previous_two_layers_val": {
+    "transformer": {
+      "lanes": 0.1616,
+      "p1": 324.0263,
+      "p2": 10.9997
+    },
+    "median": {
+      "lanes": 0.365,
+      "p1": 624.8466,
+      "p2": 20.046
+    }
+  },
+  "note": "Отношения OSM не входят. В клетке 0,005° не больше 15 объектов одного вида."
+}
