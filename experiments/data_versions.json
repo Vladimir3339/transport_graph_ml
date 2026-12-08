@@ -1,0 +1,95 @@
+{
+  "labels": {
+    "source": "Транснет, модель Москвы, таблицы __SArc.txt и __SNode.txt",
+    "note": "Полосы, P1 и P2 — коды модели. Скорость общественного транспорта не используется.",
+    "files": {
+      "__SArc.txt": "fafffac895fb2d25ea099dfe152ab999",
+      "__SNode.txt": "68fc19f9bd1565b95a6b0fc7fb59ed24"
+    }
+  },
+  "osm": {
+    "file": "central-fed-district-261206.osm.pbf",
+    "md5": "400894dfc6138596ac46e13219cd894a",
+    "url": "https://download.geofabrik.de/russia/central-fed-district/central-fed-district-261206.osm.pbf",
+    "license": "ODbL",
+    "clip_lon_lat": [
+      35.25,
+      54.19,
+      40.01,
+      56.9
+    ]
+  },
+  "match": {
+    "meters": 40,
+    "arcs_with_lanes": 51870,
+    "matched": 36546,
+    "missed": 15324,
+    "rate": 0.7046,
+    "dist_p50_m": 5.55,
+    "dist_p90_m": 23.79
+  },
+  "versions": {
+    "v1_tags": {
+      "file": "data/processed/v1_tags.jsonl",
+      "md5": "04b8d1bed9b0774cc83cbfa08528496f",
+      "rows": 36546,
+      "features": [
+        "highway",
+        "oneway",
+        "bridge",
+        "tunnel",
+        "link",
+        "length_m",
+        "lanes_tag",
+        "maxspeed_tag"
+      ]
+    },
+    "v2_context": {
+      "file": "data/processed/v2_context.jsonl",
+      "md5": "c38b8351c319279f9885eda2c60be394",
+      "rows": 36546,
+      "features": [
+        "highway",
+        "oneway",
+        "bridge",
+        "tunnel",
+        "link",
+        "length_m",
+        "lanes_tag",
+        "maxspeed_tag",
+        "sinuosity",
+        "degree",
+        "buildings"
+      ]
+    },
+    "v3_neighbors": {
+      "file": "data/processed/v3_neighbors.jsonl",
+      "md5": "305ea5a784fcd5ce057e9e2cfa1e1ea4",
+      "rows": 36546,
+      "features": [
+        "highway",
+        "oneway",
+        "bridge",
+        "tunnel",
+        "link",
+        "length_m",
+        "lanes_tag",
+        "maxspeed_tag",
+        "sinuosity",
+        "degree",
+        "buildings",
+        "n_nbr",
+        "nbr_rank",
+        "nbr_lanes",
+        "nbr_speed",
+        "nbr_same",
+        "landuse_home",
+        "landuse_work",
+        "landuse_green",
+        "amenity",
+        "railway",
+        "water"
+      ]
+    }
+  }
+}
