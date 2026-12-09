@@ -3,6 +3,7 @@
 import joblib
 
 def load_bundle(path):
+    """Читает файл модели: имя опыта, признаки, сам оценщик и номер запуска MLflow."""
     return joblib.load(path)
 
 
@@ -36,6 +37,7 @@ def road_to_row(road, features):
 
 
 def _row_for_model(bundle, road):
+    """Оставляет только признаки этой модели и пакет соседей для слоя внимания."""
     row = road_to_row(road, bundle["features"])
     row["highway"] = road.get("highway") or "unclassified"
     row["nbr_pack"] = road.get("nbr_pack") or []
@@ -43,6 +45,7 @@ def _row_for_model(bundle, road):
 
 
 def _pack(bundle, pred, pos):
+    """Приводит числа к виду кодов модели: полосы 1–8, P1 не ниже 50, P2 от 10 до 130."""
     lanes = int(round(float(pred["lanes"][pos])))
     lanes = min(8, max(1, lanes))
     p1 = max(50.0, float(pred["p1"][pos]))
@@ -64,4 +67,5 @@ def predict_roads(bundle, roads):
 
 
 def predict_road(bundle, road):
+    """Предсказание для одной линии. Внутри тот же вызов, что и для полигона."""
     return predict_roads(bundle, [road])[0]

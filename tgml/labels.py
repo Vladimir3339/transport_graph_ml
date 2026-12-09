@@ -8,6 +8,7 @@ from tgml.geo import mercator_to_lonlat
 
 
 def _rows(path):
+    """Строки таблицы Транснета. Первая строка — имена колонок через табуляцию."""
     text = path.read_text(encoding="utf-8-sig")
     lines = text.splitlines()
     header = lines[0].split("\t")

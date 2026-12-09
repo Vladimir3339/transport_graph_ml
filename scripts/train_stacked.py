@@ -28,6 +28,7 @@ def _roles(lon, lat):
 
 
 def _load_transformer(path):
+    """Поднимает уже обученный трансформер. Новых эпох здесь нет."""
     blob = torch.load(path, weights_only=False)
     model = TransformerModel(layers=4)
     model.net = StreetTransformer(dropout=0.1, layers=4)
@@ -50,6 +51,7 @@ def _round(scores):
 
 
 def main():
+    """Добавляет три прогноза трансформера к признакам и учит бустинг с привязкой к кодам."""
     pack = np.load(ROOT / "data/processed/transformer_seq_offset.npz", allow_pickle=False)
     kinds = np.asarray(pack["kinds"], dtype=np.int64)
     nums = np.asarray(pack["nums"], dtype=np.float32)

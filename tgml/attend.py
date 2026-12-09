@@ -12,6 +12,7 @@ TARGETS = ("lanes", "p1", "p2")
 
 
 def _token(row):
+    """Шесть чисел линии: ранг класса, полосы, скорость, длина, съезд, односторонность."""
     return [
         float(highway_rank(row.get("highway"))),
         -1.0 if row.get("lanes_tag") is None else float(row["lanes_tag"]),
@@ -23,6 +24,7 @@ def _token(row):
 
 
 def _softmax(scores):
+    """Веса соседей. Вычитание максимума не даёт экспоненте уйти в бесконечность."""
     shifted = scores - scores.max(axis=1, keepdims=True)
     weights = np.exp(shifted)
     return weights / np.maximum(weights.sum(axis=1, keepdims=True), 1e-9)
@@ -71,6 +73,7 @@ class AttentionModel:
         return (flat[: len(own)] - self.mean) / self.std, (nbr - self.mean) / self.std
 
     def _forward(self, own, nbr, mask):
+        """Дорога спрашивает соседей. Пустые места маски получают нулевой вес."""
         query = own @ self.Wq
         keys = nbr @ self.Wk
         values = nbr @ self.Wv
@@ -120,6 +123,7 @@ class AttentionModel:
         return value - self.lr * moment / (np.sqrt(velocity) + 1e-8)
 
     def fit(self, rows):
+        """Учит веса на учебных строках. Ошибка — знак отклонения, не квадрат."""
         own, nbr, mask, target = self._arrays(rows)
         seen = nbr[mask > 0]
         sample = own if len(seen) == 0 else np.concatenate([own, seen], axis=0)
@@ -146,6 +150,7 @@ class AttentionModel:
         return self
 
     def predict_rows(self, rows):
+        """Возвращает полосы, P1 и P2 в исходных единицах, не в нормированных."""
         own, nbr, mask, _ = self._arrays(rows)
         own, nbr = self._scale(own, nbr)
         pred, _ = self._forward(own, nbr, mask)

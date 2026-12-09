@@ -136,6 +136,7 @@ _WATER = ("river", "stream", "canal", "ditch", "drain", "water", "wetland", "lak
 
 
 def _vocab(names):
+    """Код тега: 0 — пусто, 1 — неизвестное значение, дальше известные имена по списку."""
     return {name: pos + 2 for pos, name in enumerate(names)}
 
 
@@ -149,6 +150,7 @@ HIGHWAY_CODE = _vocab(tuple(sorted(ROAD_KINDS)))
 
 
 def _code(table, value):
+    """Переводит строковый тег OSM в числовой код словаря."""
     if not value:
         return 0
     return table.get(str(value).split(";")[0].strip().lower(), 1)
@@ -253,6 +255,7 @@ def numbers(
     closed,
     degree,
 ):
+    """Собирает 20 чисел одного токена: положение, размер и атрибуты OSM."""
     row = [
         subtype,
         dx,
@@ -281,6 +284,7 @@ def numbers(
 
 
 def road_numbers(road, dx, dy):
+    """Числа токена дороги. dx и dy — сдвиг вдоль оси и поперечный офсет."""
     lanes = -1 if road["lanes_tag"] is None else road["lanes_tag"]
     speed = -1 if road["maxspeed_tag"] is None else road["maxspeed_tag"]
     return numbers(
@@ -454,6 +458,7 @@ class ContextExtractor(osmium.SimpleHandler):
 
 
 def scan_context(pbf_path, bbox=MODEL_BBOX):
+    """Читает объекты OSM вокруг дорог и раскладывает их по клеткам."""
     handler = ContextExtractor(bbox)
     handler.apply_file(str(pbf_path), locations=True, idx="flex_mem")
     degree = {}
@@ -585,6 +590,7 @@ def objects_in_radius(coords, grid, radius=OFFSET_RADIUS):
 
 
 def _sequence(road, objects):
+    """Последовательность фиксированной длины: сама дорога, соседи, затем объекты."""
     kinds = [0] * SEQ_LEN
     nums = [[0.0] * NUM_FEATURES for _ in range(SEQ_LEN)]
     kinds[0] = SELF

@@ -46,6 +46,7 @@ def meters_between(lon1, lat1, lon2, lat2):
 
 
 def line_length(coords):
+    """Сумма длин отрезков линии, в метрах."""
     total = 0.0
     for a, b in zip(coords, coords[1:]):
         total += meters_between(a[0], a[1], b[0], b[1])
@@ -80,6 +81,7 @@ def point_in_ring(lon, lat, ring):
 
 
 def _segments_cross(a, b, c, d):
+    """Два отрезка пересекаются, если концы каждого лежат по разные стороны другого."""
     def side(p, q, r):
         return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
 
@@ -105,6 +107,7 @@ def line_hits_ring(coords, ring):
 
 
 def ring_bbox(ring):
+    """Прямоугольник полигона: минимум и максимум долготы и широты."""
     xs = [p[0] for p in ring]
     ys = [p[1] for p in ring]
     return min(xs), min(ys), max(xs), max(ys)
@@ -131,6 +134,7 @@ def point_segment_meters(lon, lat, ax, ay, bx, by):
 
 
 def distance_to_line(lon, lat, coords):
+    """Кратчайшее расстояние от точки до ломаной, в метрах."""
     best = None
     for a, b in zip(coords, coords[1:]):
         dist = point_segment_meters(lon, lat, a[0], a[1], b[0], b[1])
@@ -140,6 +144,7 @@ def distance_to_line(lon, lat, coords):
 
 
 def cell_of(lon, lat, step):
+    """Номер клетки сетки. Шаг задаёт вызывающий: сшивка, разбиение или индекс карты."""
     return (math.floor(lon / step), math.floor(lat / step))
 
 
@@ -166,6 +171,7 @@ def parse_maxspeed(value):
 
 
 def parse_lanes(value):
+    """Целое число полос из тега OSM. Пустой и неправдоподобный тег даёт None."""
     if value is None:
         return None
     digits = []

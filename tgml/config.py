@@ -28,12 +28,14 @@ ROAD_KINDS = {
 
 
 def load_yaml(name):
+    """Читает файл из configs. Обучение берёт train.yaml, сервис — inference.yaml."""
     path = ROOT / "configs" / name
     with path.open(encoding="utf-8") as fh:
         return yaml.safe_load(fh)
 
 
 def require_env(name):
+    """Останавливает запуск, если обязательная переменная пустая."""
     value = os.environ.get(name, "").strip()
     if not value:
         raise SystemExit(f"Не задан обязательный параметр: {name}.")
@@ -41,6 +43,7 @@ def require_env(name):
 
 
 def project_path(value):
+    """Относительный путь считает от корня проекта, не от домашнего каталога."""
     path = Path(value)
     if not path.is_absolute():
         path = ROOT / path

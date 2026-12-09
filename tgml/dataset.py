@@ -62,6 +62,7 @@ FEATURE_SETS = {
 
 
 def load_roads(path):
+    """Читает дороги из jsonl: одна линия OSM на строку."""
     roads = []
     with path.open(encoding="utf-8") as fh:
         for line in fh:
@@ -83,6 +84,7 @@ def _cells_on_line(coords):
 
 
 def _grid(roads):
+    """Индекс: клетка сетки -> номера дорог, которые через неё проходят."""
     cells = {}
     for pos, road in enumerate(roads):
         for key in _cells_on_line(road["coords"]):
@@ -104,6 +106,7 @@ def match_arcs(arcs, nodes, roads, match_meters=MATCH_METERS):
         if a is None or b is None:
             missed += 1
             continue
+        # Середина дуги Транснета ищется среди линий OSM соседних клеток.
         lon = (a[0] + b[0]) / 2
         lat = (a[1] + b[1]) / 2
         cx, cy = cell_of(lon, lat, GRID_STEP)
@@ -161,6 +164,7 @@ def match_arcs(arcs, nodes, roads, match_meters=MATCH_METERS):
 
 
 def write_rows(path, rows):
+    """Пишет сшитую таблицу. По этой таблице потом считают контрольную сумму версии."""
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8") as fh:
         for row in rows:
@@ -168,6 +172,7 @@ def write_rows(path, rows):
 
 
 def read_rows(path):
+    """Читает таблицу, которую записала write_rows. Её ест обучение."""
     rows = []
     with path.open(encoding="utf-8") as fh:
         for line in fh:

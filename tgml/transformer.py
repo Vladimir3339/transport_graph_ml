@@ -47,6 +47,7 @@ class StreetTransformer(nn.Module):
         self.head = nn.Sequential(nn.LayerNorm(width), nn.Linear(width, 3))
 
     def forward(self, kinds, nums, pad):
+        """Склеивает тип токена и числа, прогоняет слои и читает ответ с первой позиции."""
         token = torch.cat([self.kind(kinds), self.proj(nums)], dim=-1)
         hidden = self.encoder(token, src_key_padding_mask=pad)
         return self.head(hidden[:, 0])
@@ -73,6 +74,7 @@ class TransformerModel:
         return self.fit_arrays(kinds, nums, target)
 
     def fit_arrays(self, kinds, nums, target):
+        """Учит сеть по уже собранным матрицам. Пустые позиции в среднее не входят."""
         torch.manual_seed(self.seed)
         kinds = np.asarray(kinds, dtype=np.int64)
         nums = np.asarray(nums, dtype=np.float32)
@@ -118,6 +120,7 @@ class TransformerModel:
         return self.predict_arrays(kinds, nums)
 
     def predict_arrays(self, kinds, nums):
+        """Прогноз в исходных единицах: полосы, авт/ч и км/ч."""
         kinds = np.asarray(kinds, dtype=np.int64)
         nums = np.asarray(nums, dtype=np.float32)
         scaled = _scale(nums, kinds, self.mean, self.std)
@@ -133,6 +136,7 @@ class TransformerModel:
 
 
 def _tables(rows):
+    """Собирает из строк три матрицы: типы токенов, числа и метки."""
     kinds = np.stack([np.asarray(row["kinds"], dtype=np.int64) for row in rows])
     nums = np.stack([np.asarray(row["nums"], dtype=np.float32) for row in rows])
     target = np.asarray([[row[name] for name in TARGETS] for row in rows], dtype=np.float32)
@@ -140,6 +144,7 @@ def _tables(rows):
 
 
 def _scale(nums, kinds, mean, std):
+    """Нормирует числа. Пустой токен после этого снова ноль, чтобы не шуметь."""
     scaled = (nums - mean.astype(np.float32)) / std.astype(np.float32)
     scaled[kinds == PAD] = 0
     return scaled.astype(np.float32)

@@ -19,10 +19,14 @@ MAP_LIMIT = 8000
 
 
 class PredictRequest(BaseModel):
+    """Тело POST /predict. Нужен полигон, точка сюда не подходит."""
+
     polygon: dict = Field(description="GeoJSON Polygon или Feature с полигоном")
 
 
 class PredictResponse(BaseModel):
+    """Ответ /predict. model_version — номер опыта из файла модели."""
+
     model_version: str
     preprocess_version: str
     count: int
@@ -32,6 +36,7 @@ class PredictResponse(BaseModel):
 
 
 def _ring_from_polygon(polygon):
+    """Внешнее кольцо полигона. Не полигон и короткое кольцо дают код 400, не падение."""
     geometry = polygon
     if polygon.get("type") == "Feature":
         geometry = polygon.get("geometry") or {}
@@ -44,6 +49,7 @@ def _ring_from_polygon(polygon):
 
 
 def _load_roads(path):
+    """Читает файл дорог, который сервис держит в памяти на время работы."""
     roads = []
     with path.open(encoding="utf-8") as fh:
         for line in fh:
@@ -69,6 +75,7 @@ def _index_roads(roads):
 
 
 def create_app(roads_path=None, model_path=None, out_dir=None):
+    """Собирает приложение. Глобального объекта при импорте нет, его создаёт эта функция."""
     load_dotenv()
     app = FastAPI(title="Параметры улиц", version="0.1.0")
     state = {"roads": [], "cells": {}, "bundle": None, "error": ""}
@@ -97,6 +104,7 @@ def create_app(roads_path=None, model_path=None, out_dir=None):
 
     @app.get("/health")
     def health():
+        """Готовность: модель и дороги загружены. Номер модели берётся из joblib."""
         bundle = state["bundle"]
         return {
             "status": "ok" if bundle and state["roads"] else "not_ready",
@@ -109,6 +117,7 @@ def create_app(roads_path=None, model_path=None, out_dir=None):
 
     @app.post("/predict", response_model=PredictResponse)
     def predict(body: PredictRequest):
+        """Дороги внутри полигона, один вызов модели, файлы GeoJSON и MIF/MID."""
         if state["bundle"] is None or not state["roads"]:
             raise HTTPException(status_code=503, detail=state["error"] or "Модель не загружена.")
         ring = _ring_from_polygon(body.polygon)
@@ -134,6 +143,7 @@ def create_app(roads_path=None, model_path=None, out_dir=None):
         folder = predictions / uuid.uuid4().hex[:12]
         write_geojson(folder / "roads.geojson", collection)
         write_mif_mid(folder / "roads", predicted)
+        # На карту уходит не больше лимита из inference.yaml. Файл на диске содержит все линии.
         shown = collection
         if len(predicted) > map_limit:
             shown = features_to_geojson(predicted[:map_limit])
@@ -153,6 +163,7 @@ def create_app(roads_path=None, model_path=None, out_dir=None):
 
     @app.get("/files/{folder}/{name}")
     def download(folder: str, name: str):
+        """Отдаёт сохранённый файл предсказания. Чужие имена не открывает."""
         if name not in {"roads.geojson", "roads.mif", "roads.mid"}:
             raise HTTPException(status_code=404, detail="Такого файла нет.")
         path = predictions / folder / name
@@ -164,6 +175,7 @@ def create_app(roads_path=None, model_path=None, out_dir=None):
 
     @app.get("/")
     def index():
+        """Страница карты. Она рисует полигон и вызывает /predict."""
         if not index_path.exists():
             raise HTTPException(status_code=404, detail="Нет страницы карты.")
         return FileResponse(index_path)

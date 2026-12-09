@@ -16,6 +16,7 @@ def md5_file(path):
 
 
 def main():
+    """Проверяет сумму выгрузки и вырезает дороги внутри прямоугольника модели."""
     load_dotenv()
     pbf = project_path(require_env("OSM_PBF"))
     roads = project_path(os.environ.get("ROADS_PATH", "data/processed/roads.geojsonl"))

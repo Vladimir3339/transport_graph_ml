@@ -55,6 +55,7 @@ def _round(scores):
 
 
 def main():
+    """Учит трансформер и пишет метрики. Файл сервиса street_params.joblib не трогает."""
     load_dotenv()
     text_dir = project_path(require_env("TRANSNET_TEXT"))
     pbf = project_path(os.environ.get("OSM_PBF", "data/osm/central-fed-district-261206.osm.pbf"))

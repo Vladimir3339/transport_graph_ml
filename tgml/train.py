@@ -26,6 +26,7 @@ class MedianModel:
         self.fallback = None
 
     def fit(self, rows):
+        """Считает медиану полос, P1 и P2 отдельно для каждого класса дороги."""
         buckets = {}
         for row in rows:
             store = buckets.setdefault(row["highway"], {name: [] for name in TARGETS})
@@ -41,6 +42,7 @@ class MedianModel:
         return self
 
     def predict_rows(self, rows):
+        """Для каждой строки берёт медиану её класса. Незнакомый класс получает общую медиану."""
         out = {name: [] for name in TARGETS}
         for row in rows:
             chosen = self.by_class.get(row["highway"], self.fallback)
@@ -60,6 +62,7 @@ class MultiModel:
         self.models = {}
 
     def _matrix(self, rows):
+        """Класс дороги становится набором нулей и единиц, остальные признаки остаются числами."""
         numeric = [name for name in self.features if name != "highway"]
         table = []
         for row in rows:
@@ -69,6 +72,7 @@ class MultiModel:
         return np.asarray(table, dtype=float)
 
     def fit(self, rows):
+        """Учит три отдельные модели: на полосы, на P1 и на P2. Линейная или бустинг."""
         from sklearn.ensemble import HistGradientBoostingRegressor
         from sklearn.linear_model import Ridge
         from sklearn.pipeline import Pipeline
@@ -93,6 +97,7 @@ class MultiModel:
         return self
 
     def predict_rows(self, rows):
+        """Три прогноза на тех же столбцах, что были при обучении."""
         matrix = self._matrix(rows)
         return {name: self.models[name].predict(matrix) for name in TARGETS}
 
@@ -105,6 +110,7 @@ class ResidualModel:
         self.fix = MultiModel("boosting", features)
 
     def fit(self, rows):
+        """Медиана учится на метках, бустинг учится на том, насколько метка от неё отстоит."""
         self.base.fit(rows)
         base = self.base.predict_rows(rows)
         shifted = []
@@ -117,6 +123,7 @@ class ResidualModel:
         return self
 
     def predict_rows(self, rows):
+        """Прогноз — медиана класса плюс поправка бустинга."""
         base = self.base.predict_rows(rows)
         fix = self.fix.predict_rows(rows)
         return {name: base[name] + fix[name] for name in TARGETS}
@@ -130,6 +137,7 @@ class SnapModel:
         self.codes = {}
 
     def fit(self, rows):
+        """Запоминает коды, которые встретились в учебных строках, и учит внутреннюю модель."""
         self.inner.fit(rows)
         for name in TARGETS:
             values = np.asarray([row[name] for row in rows], dtype=float)
@@ -137,6 +145,7 @@ class SnapModel:
         return self
 
     def predict_rows(self, rows):
+        """Каждое число заменяется ближайшим учебным кодом. Так P1 остаётся кодом модели."""
         pred = self.inner.predict_rows(rows)
         out = {}
         for name in TARGETS:
@@ -148,6 +157,7 @@ class SnapModel:
 
 
 def _mae(model, rows):
+    """Средняя абсолютная ошибка отдельно по полосам, P1 и P2."""
     pred = model.predict_rows(rows)
     scores = {}
     for name in TARGETS:
@@ -157,10 +167,12 @@ def _mae(model, rows):
 
 
 def _better_than_median(scores, median_scores):
+    """Модель проходит дальше, только если лучше медианы по всем трём целям сразу."""
     return all(scores[name] < median_scores[name] for name in TARGETS)
 
 
 def _parts(rows):
+    """Делит строки по клетке: 0 — тест, 1 — проверка, остальное — обучение."""
     grouped = {"train": [], "val": [], "test": []}
     for row in rows:
         role = split_role(row["lon"], row["lat"])
@@ -174,6 +186,10 @@ def _parts(rows):
 
 
 def train_models(rows, preprocess, mlflow_uri):
+    """Учит опыты на одной проверке, выбирает победителя и записывает запуски в MLflow.
+
+    Тест считается после выбора и в правило не входит. Номер победителя уходит в файл модели.
+    """
     parts = _parts(rows)
     empty = [name for name, items in parts.items() if not items]
     if empty:
@@ -202,6 +218,7 @@ def train_models(rows, preprocess, mlflow_uri):
             winner_name = name
             best_sum = total
 
+    # Тест считают один раз, когда победитель уже выбран.
     test_scores = {name: _mae(model, parts["test"]) for name, model in named.items()}
     mlflow.set_tracking_uri(mlflow_uri)
     mlflow.set_experiment("street-params")

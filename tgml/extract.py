@@ -21,10 +21,12 @@ BUILDING_STEP = 0.01
 
 
 def _flag(tags, key):
+    """1, если тег есть, иначе 0. Так мост и тоннель становятся числом."""
     return 1 if key in tags else 0
 
 
 def _inside_bbox(coords, bbox):
+    """Линия годится, если хотя бы одна точка лежит в прямоугольнике модели."""
     min_lon, min_lat, max_lon, max_lat = bbox
     for lon, lat in coords:
         if min_lon <= lon <= max_lon and min_lat <= lat <= max_lat:
@@ -48,6 +50,7 @@ class Extractor(osmium.SimpleHandler):
         self.seen_nodes = 0
 
     def way(self, way):
+        """Оставляет автомобильную дорогу, здание или объект окружения внутри модели."""
         self.seen_ways += 1
         if self.seen_ways % 500_000 == 0:
             print(f"  просмотрено линий: {self.seen_ways}", flush=True)
@@ -98,6 +101,7 @@ class Extractor(osmium.SimpleHandler):
         )
 
     def node(self, node):
+        """Считает точки интереса и остановки общественного транспорта по клеткам."""
         self.seen_nodes += 1
         if self.seen_nodes % 2_000_000 == 0:
             print(f"  просмотрено точек: {self.seen_nodes}", flush=True)
@@ -118,6 +122,7 @@ class Extractor(osmium.SimpleHandler):
             self.railway[key] = self.railway.get(key, 0) + 1
 
     def _add_context(self, tags, coords):
+        """Кладёт землепользование, парк, воду и железную дорогу в клетку центроида."""
         lon = sum(point[0] for point in coords) / len(coords)
         lat = sum(point[1] for point in coords) / len(coords)
         key = cell_of(lon, lat, BUILDING_STEP)
@@ -137,6 +142,7 @@ class Extractor(osmium.SimpleHandler):
 
 
 def _is_context(tags):
+    """Объект окружения: земля, точка интереса, магазин, рельсы, вода или парк."""
     if tags.get("landuse"):
         return True
     if "amenity" in tags or "shop" in tags or "railway" in tags or "waterway" in tags:
@@ -147,6 +153,7 @@ def _is_context(tags):
 
 
 def _around(table, cell):
+    """Сумма счётчика в клетке и в восьми соседях. Это окружение улицы, не одна точка."""
     cx, cy = cell
     total = 0
     for dx in (-1, 0, 1):
@@ -207,6 +214,7 @@ def _neighbors(roads):
 
 
 def extract(pbf_path, roads_path, grid_path, bbox=MODEL_BBOX):
+    """Один проход по pbf. Пишет дороги jsonl и сетку зданий."""
     handler = Extractor(bbox)
     # flex_mem держит координаты узлов разреженно, иначе центральная Россия не влезает.
     handler.apply_file(str(pbf_path), locations=True, idx="flex_mem")

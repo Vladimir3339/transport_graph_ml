@@ -5,6 +5,7 @@ from pathlib import Path
 
 
 def features_to_geojson(roads):
+    """Собирает коллекцию линий. Свойства — то, что показывается на карте."""
     features = []
     for road in roads:
         features.append(
@@ -25,6 +26,7 @@ def features_to_geojson(roads):
 
 
 def write_geojson(path, collection):
+    """Кладёт GeoJSON на диск. Ссылка из ответа сервиса указывает на этот файл."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(collection, ensure_ascii=False), encoding="utf-8")

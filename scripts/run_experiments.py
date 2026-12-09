@@ -12,6 +12,7 @@ from tgml.train import TARGETS, split_role, train_models
 
 
 def _code_sha():
+    """Коммит, на котором шло обучение, и признак грязного дерева."""
     try:
         sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     except (subprocess.CalledProcessError, FileNotFoundError):
@@ -29,6 +30,7 @@ def _round_tree(value):
 
 
 def _mae(model, rows):
+    """Средняя абсолютная ошибка по трём целям, округлённая до четырёх знаков."""
     pred = model.predict_rows(rows)
     scores = {}
     for name in TARGETS:
@@ -39,6 +41,7 @@ def _mae(model, rows):
 
 
 def main():
+    """Читает версию признаков из train.yaml, учит модели и пишет победителя в joblib."""
     load_dotenv()
     cfg = load_yaml("train.yaml")
     preprocess = cfg["preprocess"]
@@ -63,6 +66,7 @@ def main():
         model_path,
     )
 
+    # Та же модель на проверке, но тег полос стёрт. Это не участвует в выборе победителя.
     val_rows = [row for row in rows if split_role(row["lon"], row["lat"]) == 1]
     hidden = []
     for row in val_rows:

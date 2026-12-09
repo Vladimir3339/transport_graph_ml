@@ -10,6 +10,7 @@ permissions:
   contents: read
 
 jobs:
+  # Сначала стиль и тесты. Образ собирается только если эта задача зелёная.
   test:
     runs-on: ubuntu-latest
     steps:
@@ -33,6 +34,7 @@ jobs:
           name: coverage
           path: coverage.xml
 
+  # Имя образа содержит SHA коммита. Smoke бьёт в /health и в /predict.
   image:
     needs: test
     runs-on: ubuntu-latest

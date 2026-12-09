@@ -30,6 +30,7 @@ def _percentile(distances, q):
 
 
 def main():
+    """Сшивает дуги с OSM и пишет три версии признаков с контрольными суммами."""
     load_dotenv()
     cfg = load_yaml("train.yaml")
     text_dir = project_path(require_env("TRANSNET_TEXT"))
